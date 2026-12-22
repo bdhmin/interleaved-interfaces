@@ -1,4 +1,4 @@
-# Interleave interfaces
+# Interleaved Interfaces
 
 A skill for Claude and other agents that changes what a chat answer is. The words, the numbers inside the sentences and the drawings beside them become one page that moves together, and you change a value where you read it.
 
@@ -6,7 +6,7 @@ A skill for Claude and other agents that changes what a chat answer is. The word
 
 That is Claude Opus 5.6 answering "how does a pin tumbler lock work?" with this skill, on the first try and unedited. The key is dragged in, and the pins, the headline, the sentence and the second drawing follow. Pointing at "driver pin" in the text lights the driver pins.
 
-[Try it with seven questions](https://bdhmin.github.io/interleave-interfaces/), each answered three ways.
+[Try it with seven questions](https://bdhmin.github.io/interleaved-interfaces/), each answered three ways.
 
 ## Why not add components to the text?
 
@@ -49,17 +49,17 @@ The skill teaches four habits that make the difference:
 In Claude Code:
 
 ```
-/plugin marketplace add bdhmin/interleave-interfaces
-/plugin install interleave-interfaces@interleave-interfaces
+/plugin marketplace add bdhmin/interleaved-interfaces
+/plugin install interleaved-interfaces@interleaved-interfaces
 ```
 
 In Codex, Cursor, Gemini CLI and other agents that the [Skills CLI](https://github.com/vercel-labs/skills) supports:
 
 ```
-npx skills add bdhmin/interleave-interfaces
+npx skills add bdhmin/interleaved-interfaces
 ```
 
-By hand, copy [`skills/interleave-interfaces`](skills/interleave-interfaces) into your agent's skills folder, such as `~/.claude/skills`.
+By hand, copy [`skills/interleaved-interfaces`](skills/interleaved-interfaces) into your agent's skills folder, such as `~/.claude/skills`.
 
 It needs Python 3.8 or newer to build a page. There is nothing else to install.
 
@@ -69,14 +69,14 @@ Ask as you normally would, and say you want it shown:
 
 - "how does a differential work? show me"
 - "how much paint do I need for a bedroom? make it something I can adjust"
-- `/interleave-interfaces:interleave-interfaces why is the sky blue`
+- `/interleaved-interfaces:interleaved-interfaces why is the sky blue`
 
 In a terminal the page opens in your browser and the reply is the answer in a sentence or two. A button that would send a message copies it instead, for you to paste.
 
 Claude Code tends to answer everyday questions in plain text unless you ask for more. To get these answers by default, add this line to your `CLAUDE.md`:
 
 ```
-When I ask a question whose answer depends on a number I might change, or has something to picture, answer with the interleave-interfaces skill.
+When I ask a question whose answer depends on a number I might change, or has something to picture, answer with the interleaved-interfaces skill.
 ```
 
 ### What it costs
@@ -85,7 +85,7 @@ These answers are longer to write. For the six demo questions that became pages,
 
 ## Draw it in your own chat
 
-If you build a chat, you can draw these answers inside it, between your own messages. Give the model [`SKILL.md`](skills/interleave-interfaces/SKILL.md) and its two references, tell it the chat draws `interleave` blocks, and pass each reply through [`embed/interleave-host.js`](embed/interleave-host.js):
+If you build a chat, you can draw these answers inside it, between your own messages. Give the model [`SKILL.md`](skills/interleaved-interfaces/SKILL.md) and its two references, tell it the chat draws `interleave` blocks, and pass each reply through [`embed/interleave-host.js`](embed/interleave-host.js):
 
 ```js
 import { split, mount } from './embed/interleave-host.js';
@@ -115,9 +115,9 @@ The model writes HTML with no script in it. Everything that can change is an att
 </div>
 ```
 
-The field in the sentence and the circle in the drawing hold the same `km`, so changing either one changes the other and the headline. [`SKILL.md`](skills/interleave-interfaces/SKILL.md) has the whole format.
+The field in the sentence and the circle in the drawing hold the same `km`, so changing either one changes the other and the headline. [`SKILL.md`](skills/interleaved-interfaces/SKILL.md) has the whole format.
 
-[`scripts/page.py`](skills/interleave-interfaces/scripts/page.py) puts an answer, the runtime and the stylesheet into one file. It also checks the answer first. It reports a name that isn't a value, a button that does nothing, a word that points at no shape, and a number left as plain text that a control can change.
+[`scripts/page.py`](skills/interleaved-interfaces/scripts/page.py) puts an answer, the runtime and the stylesheet into one file. It also checks the answer first. It reports a name that isn't a value, a button that does nothing, a word that points at no shape, and a number left as plain text that a control can change.
 
 Answers are written by a model, so they are treated as untrusted. Expressions go through a small parser and are never run as JavaScript. Each page carries a content security policy that allows only the runtime's own script. In a chat, each answer also gets a sandboxed frame, and pictures from the web are off unless you allow a site.
 
@@ -134,4 +134,4 @@ To see the demo page locally, run `python3 -m http.server` in this folder and op
 
 ## License
 
-MIT. The bundled [Geist](https://github.com/vercel/geist-font) font is under the [SIL Open Font License](skills/interleave-interfaces/assets/geist-LICENSE.txt).
+MIT. The bundled [Geist](https://github.com/vercel/geist-font) font is under the [SIL Open Font License](skills/interleaved-interfaces/assets/geist-LICENSE.txt).

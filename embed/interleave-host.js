@@ -9,7 +9,7 @@
 // Each answer runs in a sandboxed frame of its own origin, under a policy that
 // allows no script but the runtime and no request but the pictures you allow.
 
-const ASSETS = new URL('../skills/interleave-interfaces/assets/', import.meta.url);
+const ASSETS = new URL('../skills/interleaved-interfaces/assets/', import.meta.url);
 let files;
 
 const sha256 = async (text) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))));

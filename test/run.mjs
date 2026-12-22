@@ -15,7 +15,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'interleave-test-'));
 const build = (name, body) => {
   const src = path.join(tmp, `${name}.html`), out = path.join(tmp, `${name}.page.html`);
   fs.writeFileSync(src, body);
-  const r = spawnSync('python3', [path.join(REPO, 'skills/interleave-interfaces/scripts/page.py'), src, '-o', out], { encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(REPO, 'skills/interleaved-interfaces/scripts/page.py'), src, '-o', out], { encoding: 'utf8' });
   return { out, code: r.status, said: r.stdout + r.stderr };
 };
 let failed = 0;
@@ -162,7 +162,7 @@ test('with no chat around it, an answer button copies its sentence', async () =>
 test('a script inside an answer never runs', async () => {
   const src = path.join(tmp, 'evil.html'), out = path.join(tmp, 'evil.page.html');
   fs.writeFileSync(src, '<p id="p">a</p><script>document.title="ran"</script><img src="data:," alt="x" onerror="document.title=\'ran\'">');
-  spawnSync('python3', [path.join(REPO, 'skills/interleave-interfaces/scripts/page.py'), src, '-o', out]);
+  spawnSync('python3', [path.join(REPO, 'skills/interleaved-interfaces/scripts/page.py'), src, '-o', out]);
   const page = await browser.newPage();
   await page.goto(pathToFileURL(out).href);
   await page.waitForTimeout(200);
