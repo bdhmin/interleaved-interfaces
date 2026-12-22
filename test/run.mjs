@@ -169,7 +169,8 @@ test('a script inside an answer never runs', async () => {
   assert.notEqual(await page.title(), 'ran');
 });
 
-test('the embed draws a page in a chat, sizes it and hears its buttons', async () => {
+/** The repo over http, with an empty chat at "/". */
+async function serve() {
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
   const server = http.createServer((q, r) => {
     const name = decodeURIComponent(new URL(q.url, 'http://x').pathname);
@@ -179,6 +180,11 @@ test('the embed draws a page in a chat, sizes it and hears its buttons', async (
     r.setHeader('content-type', types[path.extname(file)] ?? 'text/plain'); r.end(fs.readFileSync(file));
   }).listen(0, '127.0.0.1');
   await new Promise((ok) => server.once('listening', ok));
+  return server;
+}
+
+test('the embed draws a page in a chat, sizes it and hears its buttons', async () => {
+  const server = await serve();
   try {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -198,6 +204,87 @@ test('the embed draws a page in a chat, sizes it and hears its buttons', async (
     await frame.locator('#yes').click();
     await page.waitForFunction(() => window.sent.length === 1);
     assert.equal(await page.evaluate(() => window.sent[0]), 'Plan a 12 km run.');
+  } finally { server.close(); }
+});
+
+test('an answer still arriving can be read and used, and keeps what was changed', async () => {
+  const server = await serve();
+  try {
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate(async () => {
+      const { stream } = await import('/embed/interleave-host.js');
+      const markdown = (t) => Object.assign(document.createElement('p'), { textContent: t.trim() });
+      window.sent = [];
+      window.reply = stream(document.querySelector('#chat'), { markdown, onAnswer: (t) => window.sent.push(t) });
+    });
+    const write = (words) => page.evaluate((w) => window.reply.write(w), words);
+    const frame = page.frameLocator('iframe');
+    // The start of a fence is never shown as text.
+    await write('Before.\n\n```inter');
+    assert.equal(await page.locator('#chat').innerText(), 'Before.');
+    // Cut inside a tag whose attribute holds a ">".
+    const body = PAGE.replace('data-when="shoe = trail">Roots', 'data-when="km > 11">Roots');
+    const cut = body.indexOf('km > 11') + 5;
+    await write('leave\n' + body.slice(0, cut));
+    await frame.locator('#trail').waitFor();
+    assert.equal(await frame.locator('#mins').innerText(), '60');
+    assert.equal(await frame.locator('#when').count(), 0);
+    assert.ok(!(await frame.locator('main').innerText()).includes('km >'));
+    // Used before the rest is here.
+    await frame.locator('#km').fill('12');
+    assert.equal(await frame.locator('#mins').innerText(), '72');
+    await frame.locator('#km').evaluate((el) => { el.kept = true; });
+    for (let at = cut; at < body.length; at += 40) await write(body.slice(at, at + 40));
+    await write('\n``');
+    await write('`\n\nAfter.');
+    await page.evaluate(() => window.reply.end());
+    await page.waitForFunction(() => document.querySelector('#chat').innerText.includes('After.'));
+    await frame.locator('main:not([aria-busy])').waitFor();
+    assert.equal(await page.locator('iframe').count(), 1);
+    assert.ok(await frame.locator('#km').evaluate((el) => el.kept === true && el === document.activeElement && el.value === '12'));
+    assert.equal(await frame.locator('#when').innerText(), 'Roots.');
+    assert.ok(Math.abs(Number(await frame.locator('#dot').getAttribute('cx')) - (20 + 12 / 42 * 260)) < 0.01);
+    await frame.locator('#yes').click();
+    await page.waitForFunction(() => window.sent.length === 1);
+    assert.equal(await page.evaluate(() => window.sent[0]), 'Plan a 12 km run.');
+  } finally { server.close(); }
+});
+
+test('the demo answers come out the same in pieces as whole', async () => {
+  const server = await serve();
+  try {
+    await Promise.all(fs.readdirSync(path.join(REPO, 'demo/runs')).map(async (id) => {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => { if (/^\[interleave\]/.test(m.text())) errors.push(m.text()); });
+      await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      const pages = await page.evaluate(async (id) => {
+        const { split, mount } = await import('/embed/interleave-host.js');
+        const reply = await (await fetch(`/demo/runs/${id}/interleave.md`)).text();
+        const piece = split(reply).find((p) => p.kind === 'page');
+        if (!piece) return 0;
+        const chat = document.querySelector('#chat');
+        await mount(chat, piece.source);
+        // Every message the page gets, without the wait between them.
+        const grown = await mount(chat, '', { open: true });
+        await new Promise((ok) => setTimeout(ok, 300));
+        for (let at = 0; at < piece.source.length; at += 97) grown.frame.contentWindow.postMessage({ interleaveHost: true, page: piece.source.slice(0, at), open: true }, '*');
+        grown.update(piece.source, { open: false });
+        return 1;
+      }, id);
+      if (pages) {
+        const [whole, grown] = page.frames().slice(1);
+        await grown.waitForFunction(() => document.querySelector('main').childNodes.length && !document.querySelector('main').hasAttribute('aria-busy'));
+        await page.waitForTimeout(400);
+        const html = (f) => f.evaluate(() => document.querySelector('main').innerHTML.replaceAll(' style=""', ''));
+        assert.equal(await html(grown), await html(whole), id);
+        assert.equal(await grown.evaluate(() => document.querySelector('main').offsetHeight), await whole.evaluate(() => document.querySelector('main').offsetHeight), id);
+      }
+      assert.deepEqual(errors, [], id);
+      await page.close();
+    }));
   } finally { server.close(); }
 });
 
