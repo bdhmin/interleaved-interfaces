@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SKILL = path.join(HERE, '../skills/interleave-interfaces');
+const SKILL = path.join(HERE, '../skills/interleaved-interfaces');
 const read = (f) => fs.readFileSync(path.join(SKILL, f), 'utf8');
 const [ids = '', conds = 'text,component,interleave'] = process.argv.slice(2);
 const MODEL = process.env.MODEL || 'claude-opus-5-6', EFFORT = process.env.EFFORT || 'high';

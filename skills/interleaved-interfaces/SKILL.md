@@ -1,10 +1,10 @@
 ---
-name: interleave-interfaces
+name: interleaved-interfaces
 description: Load this before answering a question in chat that asks how something works, how much, how many, how long, when to start, which one to pick, what changes if, or how to fix, make, plan, scale, convert, compare, rewrite or learn something, even when a short table or list would do and even when they don't ask for anything visual. It answers with one page where the words, the values inside the sentences and the drawings beside them are a single interactive thing, instead of a wall of text or a message with a widget under it. Also use for "show me", "make it visual", "interactive answer" or "interleave". Not for one-line facts, changes to code in a repository, or building an app or website they asked for.
 license: MIT
 ---
 
-# Interleave interfaces
+# Interleaved Interfaces
 
 Write the answer as one surface. The sentences carry the explanation. The
 values the answer depends on sit inside those sentences and can be changed

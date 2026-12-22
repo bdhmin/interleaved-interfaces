@@ -1,11 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "interleave-interfaces",
+  "name": "interleaved-interfaces",
   "owner": { "name": "Bryan Min", "url": "https://github.com/bdhmin" },
-  "description": "Install the interleave-interfaces skill as a Claude plugin.",
+  "description": "Install the interleaved-interfaces skill as a Claude plugin.",
   "plugins": [
     {
-      "name": "interleave-interfaces",
+      "name": "interleaved-interfaces",
       "source": "./",
       "description": "Answers in chat where the words, the values inside the sentences and the drawings beside them are one interactive page.",
       "license": "MIT"
