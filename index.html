@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interleave interfaces</title>
+<meta name="description" content="The same question answered three ways: as text, as text with a component, and as one page where the words, values and drawings move together.">
+<style>
+:root { color-scheme: light dark; --ink: light-dark(#1d1d1f, #ececec); --muted: light-dark(#5f6167, #a6a6a6); --line: light-dark(#e2e2e5, #3a3a3a); --bg: light-dark(#f6f6f7, #141414); --card: light-dark(#fff, #1c1c1c); --hover: light-dark(#ececef, #262626); --mine: light-dark(#ececef, #2c2c2c); --link: light-dark(#1f5fbf, #8fbcf7); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 820px; margin: 0 auto; padding: 56px 20px 96px; }
+h1 { margin: 0 0 .4rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.1rem; font-weight: 600; }
+p { margin: 0 0 .9rem; max-width: 42rem; }
+a { color: var(--link); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.lede { color: var(--muted); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.asks { display: flex; flex-wrap: wrap; gap: 6px; margin: 1.6rem 0 .8rem; }
+.asks button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: .9rem; font-weight: 500; }
+.asks button:hover { background: var(--hover); }
+.asks button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.how { position: sticky; top: 10px; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--hover); }
+.how button { min-height: 36px; padding: 2px 8px; border: 0; border-radius: 9px; background: none; font-size: .92rem; font-weight: 500; line-height: 1.2; color: var(--muted); }
+.how button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.chat { min-height: 420px; padding: 24px clamp(16px, 4vw, 32px) 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.mine { width: fit-content; max-width: 80%; margin: 0 0 1.4rem auto; padding: .55rem .95rem; border-radius: 18px; background: var(--mine); }
+.reply { min-width: 0; }
+.reply :is(ul, ol) { margin: 0 0 .9rem; padding-left: 1.3em; }
+.reply li { margin: .2em 0; }
+.reply :is(h1, h2, h3) { margin: 1.3rem 0 .4rem; font-size: 1.02rem; font-weight: 600; letter-spacing: 0; }
+.reply table { width: 100%; margin: .3rem 0 1rem; border-collapse: collapse; font-size: .94em; }
+.reply :is(th, td) { padding: .4em .8em .4em 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.reply pre { overflow-x: auto; padding: .8rem; border-radius: 10px; background: var(--hover); font-size: .85rem; }
+.reply iframe.part { display: block; width: 100%; height: 300px; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 12px; background: Canvas; }
+.heard { margin: 1.2rem 0 0; color: var(--muted); font-size: .9rem; }
+.look { margin: .9rem 0 0; color: var(--muted); }
+.look:empty, .heard:empty { display: none; }
+pre.install { overflow-x: auto; margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font: .86rem/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+@media (max-width: 480px) { main { padding-top: 32px; } .how button { font-size: .84rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Interleave interfaces</h1>
+  <p class="lede">A skill that makes a chat answer one thing you can read and move. Pick a question, then switch between the three replies. All three came from Claude Opus 5.6, one call each, and are shown as they came.</p>
+
+  <div class="asks" role="group" aria-label="Question"></div>
+  <div class="how" role="group" aria-label="Reply">
+    <button data-how="text">Text</button>
+    <button data-how="component">Text and a component</button>
+    <button data-how="interleave">Interleaved</button>
+  </div>
+  <section class="chat" aria-live="polite">
+    <p class="mine"></p>
+    <div class="reply"></div>
+    <p class="heard"></p>
+  </section>
+  <p class="look"></p>
+
+  <h2>What the three replies were told</h2>
+  <p>The text reply was told the chat draws markdown. The component reply was also told it could place an interactive HTML component anywhere in its answer when one helps. The interleaved reply was given the skill. The full prompts are in <a href="https://github.com/bdhmin/interleave-interfaces/blob/main/demo/run.mjs">demo/run.mjs</a>.</p>
+
+  <h2>Install</h2>
+  <pre class="install">/plugin marketplace add bdhmin/interleave-interfaces
+/plugin install interleave-interfaces@interleave-interfaces</pre>
+  <p>That is for Claude Code. The <a href="https://github.com/bdhmin/interleave-interfaces#install">README</a> has other agents, and how to draw these answers in a chat of your own.</p>
+</main>
+<script type="module">
+import { split, mount } from './embed/interleave-host.js';
+
+// What to try in each interleaved answer, and what the other two leave to the reader.
+const LOOK = {
+  lock: 'Slide the key in and the pins, the headline and the second drawing follow. Point at “driver pin” in the sentence and the drawing shows which one it is.',
+  seasons: 'Drag Earth to June. The date, the height of the noon Sun, the beam and the length of the day in the sentences all follow.',
+  mortgage: 'Change $300 where the sentence says it. The headline, the graph and the amounts further down follow. There is no form to fill in.',
+  bike: 'Drag the pin to where yours lands on the ruler and the advice below it changes. The component reply had nothing to add here, so it is text.',
+  pizza: 'Drag the dough back to Thursday, or change 5 people. The start time, the yeast and the schedule are worked out from the same two values.',
+  aperture: 'Drag along the f-numbers. The hole, the photo, the headline and the advice change together.',
+  tip: 'All three are one or two lines. The skill says to leave an answer alone when there is nothing in it to change or picture.',
+};
+const NAMES = { lock: 'How a lock works', seasons: 'Why seasons happen', mortgage: 'Extra on a mortgage', bike: 'A skipping bike chain', pizza: 'Pizza on Saturday', aperture: 'What aperture does', tip: '18% of 62.40' };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+
+/** The markdown these replies use: headings, lists, tables, paragraphs. */
+function markdown(src) {
+  const box = document.createElement('div');
+  let html = '', open = [];
+  const close = (to = 0) => { while (open.length > to) html += `</li></${open.pop().tag}>`; };
+  const lines = src.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], item = /^(\s*)([-*]|\d+\.)\s+(.*)$/.exec(line);
+    if (item) {
+      const depth = item[1].length, tag = /\d/.test(item[2]) ? 'ol' : 'ul';
+      while (open.length && open.at(-1).depth > depth) html += `</li></${open.pop().tag}>`;
+      if (open.length && open.at(-1).depth === depth) html += '</li><li>';
+      else { html += `<${tag}${tag === 'ol' ? ` start="${parseInt(item[2], 10)}"` : ''}><li>`; open.push({ depth, tag }); }
+      html += inline(item[3]);
+    } else if (/^```/.test(line)) {
+      close();
+      const code = [];
+      while (++i < lines.length && !/^```/.test(lines[i])) code.push(lines[i]);
+      html += `<pre>${esc(code.join('\n'))}</pre>`;
+    } else if (!line.trim()) {
+      if (!/^\s*([-*]|\d+\.)\s|^\s{2,}\S/.test(lines[i + 1] ?? '')) close();
+    } else if (open.length && /^\s{2,}/.test(line)) html += `<br>${inline(line.trim())}`;
+    else {
+      close();
+      const head = /^#{1,4}\s+(.*)$/.exec(line);
+      if (head) html += `<h3>${inline(head[1])}</h3>`;
+      else if (/^\|/.test(line)) {
+        const rows = [];
+        while (/^\|/.test(lines[i] ?? '')) rows.push(lines[i++].replace(/^\||\|\s*$/g, '').split('|').map((c) => inline(c.trim())));
+        i -= 1;
+        html += `<table><tr>${rows[0].map((c) => `<th>${c}</th>`).join('')}</tr>${rows.slice(2).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+      } else {
+        const words = [line];
+        while ((lines[i + 1] ?? '').trim() && !/^(#|\||\s*([-*]|\d+\.)\s)/.test(lines[i + 1])) words.push(lines[++i]);
+        html += `<p>${words.map(inline).join('<br>')}</p>`;
+      }
+    }
+  }
+  close();
+  box.innerHTML = html;
+  return box;
+}
+
+/** The component reply's own HTML, in a frame of its own that fits its height. */
+function component(source) {
+  const frame = document.createElement('iframe');
+  frame.className = 'part';
+  frame.title = 'Component';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  const size = '<script>new ResizeObserver(() => parent.postMessage({ part: document.documentElement.getBoundingClientRect().height }, "*")).observe(document.documentElement)<\/script>';
+  frame.srcdoc = source + size;
+  addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data?.part) frame.style.height = `${Math.min(e.data.part + 2, 1600)}px`; });
+  return frame;
+}
+
+const asks = await (await fetch('./demo/prompts.json')).json();
+const replies = new Map();
+const reply = (id, how) => { const key = `${id}/${how}`; if (!replies.has(key)) replies.set(key, fetch(`./demo/runs/${key}.md`).then((r) => r.text())); return replies.get(key); };
+const [startId, startHow] = location.hash.slice(1).split('/');
+const at = { id: asks.some((a) => a.id === startId) ? startId : 'lock', how: ['text', 'component', 'interleave'].includes(startHow) ? startHow : 'interleave' };
+
+for (const a of asks) {
+  const b = document.createElement('button');
+  b.dataset.id = a.id; b.textContent = NAMES[a.id] ?? a.id;
+  $('.asks').append(b);
+}
+let turn = 0;
+async function draw() {
+  const mine = ++turn;
+  for (const b of document.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', String(b.dataset.id === at.id));
+  for (const b of document.querySelectorAll('[data-how]')) b.setAttribute('aria-pressed', String(b.dataset.how === at.how));
+  const text = await reply(at.id, at.how);
+  if (mine !== turn) return;
+  $('.mine').textContent = asks.find((a) => a.id === at.id).ask;
+  $('.heard').textContent = '';
+  $('.look').textContent = at.how === 'interleave' ? LOOK[at.id] ?? '' : '';
+  const box = document.createElement('div');
+  $('.reply').replaceChildren(box);
+  for (const piece of split(text)) {
+    if (piece.kind === 'page') { await mount(box, piece.source, { onAnswer: (t) => { $('.heard').textContent = `That button would send: “${t}”`; } }); continue; }
+    let last = 0;
+    for (const m of piece.source.matchAll(/^```html\n([\s\S]*?)^```$/gm)) { box.append(markdown(piece.source.slice(last, m.index)), component(m[1])); last = m.index + m[0].length; }
+    box.append(markdown(piece.source.slice(last)));
+  }
+  history.replaceState(null, '', `#${at.id}/${at.how}`);
+  document.body.dataset.drawn = `${at.id}/${at.how}`;
+}
+addEventListener('click', (e) => {
+  const b = e.target.closest('[data-id], [data-how]');
+  if (!b) return;
+  if (b.dataset.id) at.id = b.dataset.id; else at.how = b.dataset.how;
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
