@@ -1,6 +1,6 @@
 # Interleaved Interfaces
 
-A skill for Claude and other agents that changes what a chat answer is. The words, the numbers inside the sentences and the drawings beside them become one page that moves together, and you change a value where you read it.
+Chat answers that read like a page from an interactive textbook. The text explains, the drawings sit beside it, and you can change the numbers in the sentences. It is a skill for Claude and other agents.
 
 ![An answer about how a lock works. Dragging the key in lines up the pins, changes the headline and frees the core to turn.](docs/lock.gif)
 
@@ -8,9 +8,15 @@ That is Claude Opus 5.6 answering "how does a pin tumbler lock work?" with this 
 
 [Try it with seven questions](https://bdhmin.github.io/interleaved-interfaces/), each answered three ways.
 
+## Why a textbook?
+
+A good textbook puts the drawing next to the paragraph that needs it, and works an example through in the text. In print, the example has the author's numbers and the drawing holds still. Here the page is written for your question, so the example has your numbers. When you change one, the sentences and the drawings follow.
+
+Only the page is borrowed. An answer has no chapters, exercises or quizzes, and it is as short as the question allows. Asked "what's 18% of 62.40", it replies in a line.
+
 ## Why not add components to the text?
 
-Many chat apps can already put a widget in a reply. The reply is still text, with a widget beside it that the text knows nothing about. Here is one question answered both ways by the same model.
+A chat app can also put a widget in a reply. When the text knows nothing about the widget, that is a textbook with a calculator clipped to the back. Here is one question answered both ways by the same model.
 
 > is it worth paying an extra $300 a month on my mortgage? 380k left, 6.4%, 28 years to go
 
@@ -28,10 +34,10 @@ On the left, the slider has been moved to $600. The card changed, but the table 
 
 The skill teaches four habits that make the difference:
 
-- **Assumptions are values.** What the answer had to guess, such as your latitude or how many people are eating, sits in its sentence and can be typed over.
-- **The drawing is the subject, and you can hold it.** It shows the lock or the orbit, not boxes with labels. Where a value has a place in the drawing, you drag it there.
+- **The text explains, in order.** Read without touching anything, the page still answers the question. A new word is explained where it first appears.
+- **The worked example is yours.** What the answer had to guess, such as your latitude or how many people are eating, sits in its sentence and can be typed over.
+- **The drawing is the subject, and you can move it.** It shows the lock or the orbit, not boxes with labels. Where a value has a place in the drawing, you drag it there.
 - **Words point at the drawing.** A part named in a sentence lights up in the picture, so there is no legend to match up.
-- **Some answers stay text.** Asked "what's 18% of 62.40", it replies in a line.
 
 <table>
 <tr>
@@ -123,7 +129,7 @@ Answers are written by a model, so they are treated as untrusted. Expressions go
 
 ## Run the demo and the tests
 
-The replies on the demo page are in [`demo/runs`](demo/runs) as they came. `node demo/run.mjs` asks the questions again with the `claude` command, and `demo/run.mjs` holds the full prompt for each of the three ways.
+The replies on the demo page are in [`demo/runs`](demo/runs) as they came. They were written with version 1.0.0 of the skill, before its instructions described a textbook page. `node demo/run.mjs` asks the questions again with the `claude` command, and `demo/run.mjs` holds the full prompt for each of the three ways.
 
 ```
 npm install --no-save playwright && npx playwright install chromium

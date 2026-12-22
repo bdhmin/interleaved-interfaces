@@ -7,7 +7,7 @@
     {
       "name": "interleaved-interfaces",
       "source": "./",
-      "description": "Answers in chat where the words, the values inside the sentences and the drawings beside them are one interactive page.",
+      "description": "Chat answers that read like a page from an interactive textbook: the text explains, the drawings sit beside it, and you can change the numbers in the sentences.",
       "license": "MIT"
     }
   ]

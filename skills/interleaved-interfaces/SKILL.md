@@ -1,20 +1,37 @@
 ---
 name: interleaved-interfaces
-description: Load this before answering a question in chat that asks how something works, how much, how many, how long, when to start, which one to pick, what changes if, or how to fix, make, plan, scale, convert, compare, rewrite or learn something, even when a short table or list would do and even when they don't ask for anything visual. It answers with one page where the words, the values inside the sentences and the drawings beside them are a single interactive thing, instead of a wall of text or a message with a widget under it. Also use for "show me", "make it visual", "interactive answer" or "interleave". Not for one-line facts, changes to code in a repository, or building an app or website they asked for.
+description: Load this before answering a question in chat that asks how something works, how much, how many, how long, when to start, which one to pick, what changes if, or how to fix, make, plan, scale, convert, compare, rewrite or learn something, even when a short table or list would do and even when they don't ask for anything visual. It answers like a page from an interactive textbook, where the text explains, the numbers in the sentences can be changed and the drawings beside them move to match, instead of a wall of text or a message with a widget under it. Also use for "show me", "make it visual", "interactive answer" or "interleave". Not for one-line facts, changes to code in a repository, or building an app or website they asked for.
 license: MIT
 ---
 
 # Interleaved Interfaces
 
-Write the answer as one surface. The sentences carry the explanation. The
-values the answer depends on sit inside those sentences and can be changed
-there. The drawing sits beside the paragraph it explains and moves with those
-values. Changing any one of them changes the others.
+Write the answer as a page from an interactive textbook, written for this one
+question and this one reader. The sentences carry the explanation. The values
+the answer depends on sit inside those sentences and can be changed there. The
+drawing sits beside the paragraph it explains and moves with those values.
+Changing any one of them changes the others.
+
+Take four things from a good interactive textbook:
+
+- **It explains in order.** Each paragraph rests on the one before, so someone
+  new to the subject can follow it without looking anything up.
+- **It works an example.** Here the example is theirs. Use the numbers they
+  gave, or ordinary ones where they gave none, and let them change those.
+- **Its drawings are there to be moved.** The reader learns by dragging the
+  thing and watching what follows. This holds for a plan or a fix as much as
+  for a mechanism: the day someone starts can be dragged along the calendar.
+- **It says what a word means where it first uses it**, in the sentence or in
+  the margin beside it.
+
+Leave the rest of the book behind: chapters, numbered figures, learning goals,
+summaries, exercises, quizzes and the voice of a lecture. This is one page and
+often two lines.
 
 This is different from adding components to a reply. A slider card under three
-paragraphs is still three paragraphs, and the reader has to carry numbers
-between the two. Before you add any part, ask what sentence it belongs to. If
-it belongs to none, leave it out.
+paragraphs is a calculator clipped to the back of a chapter, and the reader has
+to carry numbers between the two. Before you add any part, ask what sentence it
+belongs to. If it belongs to none, leave it out.
 
 ## First, size the answer
 
@@ -188,6 +205,7 @@ Use the first of these that applies.
 
 Read the page once as the person will.
 
+- Read only the sentences. Do they explain it in order, to someone new to it?
 - Is each control inside or beside the sentence it changes?
 - Change each value in your head. Does anything still show the old number?
 - Is what shows before any press true for the starting values?
