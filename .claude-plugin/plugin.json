@@ -1,11 +1,11 @@
 {
   "name": "interleaved-interfaces",
-  "description": "Answers in chat where the words, the values inside the sentences and the drawings beside them are one interactive page, instead of a wall of text or a message with a widget under it.",
-  "version": "1.0.0",
+  "description": "Chat answers that read like a page from an interactive textbook: the text explains, the drawings sit beside it, and you can change the numbers in the sentences.",
+  "version": "1.1.0",
   "author": { "name": "Bryan Min", "url": "https://github.com/bdhmin" },
   "homepage": "https://github.com/bdhmin/interleaved-interfaces",
   "repository": "https://github.com/bdhmin/interleaved-interfaces",
   "license": "MIT",
-  "keywords": ["generative-ui", "chat", "explorable-explanations", "interactive", "skill"],
+  "keywords": ["interactive-textbook", "generative-ui", "chat", "explorable-explanations", "interactive", "skill"],
   "skills": ["./skills/interleaved-interfaces"]
 }
