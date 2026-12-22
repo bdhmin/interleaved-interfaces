@@ -81,25 +81,25 @@ When I ask a question whose answer depends on a number I might change, or has so
 
 ### What it costs
 
-These answers are longer to write. For the six demo questions that became pages, the interleaved replies took 41 to 115 seconds and 4,700 to 13,000 output tokens on Opus 5.6 at high effort. The text replies took 7 to 11 seconds and 560 to 1,130 tokens.
+These answers are longer to write. For the six demo questions that became pages, the interleaved replies took 41 to 115 seconds and 4,700 to 13,000 output tokens on Opus 5.6 at high effort. The text replies took 7 to 11 seconds and 560 to 1,130 tokens. In a chat that [draws them as they arrive](#draw-it-in-your-own-chat), most of that wait is the model thinking before it writes. In three streamed runs the page began 24, 50 and 92 seconds in, and finished 11, 16 and 27 seconds after that. In Claude Code the page opens once it is finished.
 
 ## Draw it in your own chat
 
 If you build a chat, you can draw these answers inside it, between your own messages. Give the model [`SKILL.md`](skills/interleaved-interfaces/SKILL.md) and its two references, tell it the chat draws `interleave` blocks, and pass each reply through [`embed/interleave-host.js`](embed/interleave-host.js):
 
 ```js
-import { split, mount } from './embed/interleave-host.js';
+import { stream } from './embed/interleave-host.js';
 
-for (const piece of split(reply)) {
-  if (piece.kind === 'page') {
-    await mount(slot, piece.source, { theme: 'dark', onAnswer: (text) => sendMessage(text) });
-  } else {
-    slot.append(renderMarkdown(piece.source));
-  }
-}
+const reply = stream(slot, { markdown: renderMarkdown, theme: 'dark', onAnswer: (text) => sendMessage(text) });
+for await (const words of model) reply.write(words);
+reply.end();
 ```
 
-`onAnswer` is called when someone presses a button in the answer, with the sentence to send. `css` takes your own colours and font, for example `:root { --font: Georgia; --accent-ink: teal }`. Without one, answers are set in San Francisco on Apple devices and in Geist, which comes with the skill, everywhere else. While a reply is still streaming, an unfinished block comes back with `open: true`, so you can hold it until it closes.
+The page is drawn as it is written, and it works while it is. A value can be changed or a drawing dragged as soon as it appears, and what someone changed, ticked or started stays as the rest comes in. A tag that is only half here is never shown.
+
+`renderMarkdown` takes a piece of markdown and returns an element. `onAnswer` is called when someone presses a button in the answer, with the sentence to send. `css` takes your own colours and font, for example `:root { --font: Georgia; --accent-ink: teal }`. Without one, answers are set in San Francisco on Apple devices and in Geist, which comes with the skill, everywhere else.
+
+For a reply you already have in full, `split(reply)` cuts it into markdown and pages, and `mount(slot, source, options)` draws one page.
 
 ## How it works
 

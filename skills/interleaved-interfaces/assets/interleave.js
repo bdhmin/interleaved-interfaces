@@ -9,6 +9,20 @@
   const root = document.querySelector('.il');
   if (!root) return;
   const $$ = (sel, from = root) => [...from.querySelectorAll(sel)];
+  // A page can still be arriving (see grow): `growing` holds the elements whose
+  // end hasn't come yet. fresh() gives each element once, and with `whole` only
+  // when nothing more can be added to it.
+  let growing = new Set();
+  const done = new Map();
+  const fresh = (sel, whole = false, ready = () => true) => $$(sel).filter((el) => {
+    if (!done.has(sel)) done.set(sel, new WeakSet());
+    const seen = done.get(sel);
+    if (seen.has(el) || (whole && growing.has(el)) || !ready(el)) return false;
+    seen.add(el);
+    return true;
+  });
+  const setups = [];
+  const setup = () => { for (const fn of setups) fn(); };
   const warned = new Set();
   const warn = (msg) => { if (!warned.has(msg)) { warned.add(msg); console.warn('[interleave] ' + msg); } };
 
@@ -232,7 +246,7 @@
     } else if (el.type === 'checkbox') draw();
   });
   // Leaving a field shows the value it was held to.
-  root.addEventListener('focusout', () => requestAnimationFrame(draw));
+  root.addEventListener('focusout', () => requestAnimationFrame(() => { setup(); draw(); }));
 
   // --------------------------------------------------- the drawing is a control
   // <circle data-drag="day" data-range="0,365" data-around="200,150">  an angle: 0 at 3 o'clock, clockwise
@@ -266,7 +280,7 @@
     }
     change(partOf(el), el.dataset.drag, held(el, lo + (hi - lo) * t));
   }
-  for (const el of $$('[data-drag]')) {
+  setups.push(() => { for (const el of fresh('[data-drag]')) {
     const [lo, hi] = nums(el.dataset.range, [0, 100]);
     setAttr(el, 'role', 'slider');
     setAttr(el, 'tabindex', '0');
@@ -285,7 +299,7 @@
       const round = el.dataset.around && !el.dataset.sweep;
       change(partOf(el), el.dataset.drag, held(el, round ? lo + (((now - lo) % (hi - lo)) + (hi - lo)) % (hi - lo) : now));
     });
-  }
+  } });
 
   // ------------------------------------------- a word points at the drawing
   // <span data-ref="cassette">cassette</span> lights every [data-name="cassette"].
@@ -299,14 +313,14 @@
     for (const el of $$('[data-ref]')) el.classList.toggle('lit', el.dataset.ref === name);
   };
   let pinned = null;
-  for (const el of $$('[data-ref]')) {
+  setups.push(() => { for (const el of fresh('[data-ref]')) {
     if (!el.matches('a, button')) { setAttr(el, 'tabindex', '0'); setAttr(el, 'role', 'button'); }
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') lit(el.dataset.ref); });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') lit(pinned); });
     const pin = () => { pinned = pinned === el.dataset.ref ? null : el.dataset.ref; lit(pinned); };
     el.addEventListener('click', pin);
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(); } });
-  }
+  } });
 
   // ------------------------------------------------------------------- presses
   // With a host around the frame, a sentence goes to the chat. Without one, it
@@ -317,6 +331,7 @@
     if (e.source !== parent || !e.data || e.data.interleaveHost !== true) return;
     hosted = true;
     if (e.data.theme) document.documentElement.dataset.theme = e.data.theme;
+    if (typeof e.data.page === 'string') grow(e.data.page, e.data.open === true);
     measure(true);
   });
   async function copy(text) {
@@ -361,7 +376,7 @@
       say(el, (await copy(text.trim())) ? 'Copied' : 'Press ⌘C or Ctrl+C');
     }
   });
-  for (const box of $$('pre:not(.term):not(.diff), .draft')) {
+  setups.push(() => { for (const box of fresh('pre:not(.term):not(.diff), .draft', true)) {
     const b = document.createElement('button');
     b.className = 'copy-it'; b.type = 'button'; b.textContent = 'Copy';
     b.addEventListener('click', async (e) => {
@@ -375,8 +390,8 @@
       say(b, (await copy(text)) ? 'Copied' : 'Select it');
     });
     box.append(b);
-  }
-  for (const a of $$('a[href], a[data-set]')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  } });
+  setups.push(() => { for (const a of fresh('a[href], a[data-set]')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
 
   // ---------------------------------------------------------------------- time
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -488,23 +503,23 @@
   }
 
   // ----------------------------------------------------------------- links out
-  for (const nav of $$('nav.out')) {
+  setups.push(() => { for (const nav of fresh('nav.out', true)) {
     const q = encodeURIComponent(nav.dataset.q || ''), map = nav.dataset.map && encodeURIComponent(nav.dataset.map);
     const links = [map && ['Map', `https://www.google.com/maps/search/?api=1&query=${map}`], nav.dataset.site && ['Website', nav.dataset.site], nav.dataset.menu && ['Menu', nav.dataset.menu], q && ['Photos', `https://www.google.com/search?udm=2&q=${q}`], q && ['Search', `https://www.google.com/search?q=${q}`]].filter(Boolean);
     for (const [words, href] of links) { const a = document.createElement('a'); Object.assign(a, { href, target: '_blank', rel: 'noopener noreferrer', textContent: words }); nav.append(a); }
-  }
+  } });
   // A picture that doesn't load leaves no broken box behind.
-  for (const img of $$('img')) {
+  setups.push(() => { for (const img of fresh('img')) {
     const gone = () => (img.closest('figure') ?? img).remove();
     if (img.complete && !img.naturalWidth && img.src) gone(); else img.addEventListener('error', gone);
-  }
+  } });
 
   // -------------------------------------------------------------------- layout
   // Margin notes sit level with the paragraph before them; later notes stack
   // under earlier ones, and a part that runs the full width moves below a note.
   const WIDE = '.wide, .row, .walk, table, ol.line, .bars, .ask, .items, .photos, .versions-side';
   const desk = matchMedia('(min-width: 680px)');
-  for (const el of [root, ...root.children]) if (el === root || el.matches('div[data-part]')) el.classList.add('flow');
+  setups.push(() => { for (const el of [root, ...root.children]) if (el === root || el.matches('div[data-part]')) el.classList.add('flow'); });
   let shape = '';
   function layout() {
     const flow = [];
@@ -538,13 +553,13 @@
     shape = on ? `${root.clientWidth}:${seen.map((el) => el.offsetHeight).join()}` : 'off';
   }
   // A drawing is never blown up past the size its labels were drawn for.
-  for (const pic of $$('figure > svg[viewBox]:not(.plot-svg)')) {
+  setups.push(() => { for (const pic of fresh('figure > svg[viewBox]:not(.plot-svg)')) {
     const w = pic.viewBox.baseVal?.width;
     if (w) pic.style.maxWidth = `${Math.round(w * 1.15)}px`;
-  }
+  } });
 
   // "$" and "%" stay on the line of the value they belong to.
-  for (const el of $$('.v')) {
+  setups.push(() => { for (const el of fresh('.v', true, (el) => !growing.has(el.parentElement) && el !== document.activeElement)) {
     const before = el.previousSibling, after = el.nextSibling;
     const a = before?.nodeType === 3 ? /[^\s]+$/.exec(before.data)?.[0] ?? '' : '', b = after?.nodeType === 3 ? /^[^\s]+/.exec(after.data)?.[0] ?? '' : '';
     if ((!a && !b) || el.parentElement.matches('.nb')) continue;
@@ -554,7 +569,7 @@
     if (b) after.data = after.data.slice(b.length);
     el.replaceWith(hold);
     hold.append(a, el, b);
-  }
+  } });
 
   let tall = 0;
   function measure(force) {
@@ -562,6 +577,59 @@
     if (h && (force || h !== tall)) { tall = h; tell('size', { height: h }); }
   }
 
+  // ------------------------------------------------------- a page still arriving
+  // The host sends the answer so far, again and again. What is already on the
+  // page stays where it is, so a value someone changed, a tick or a running
+  // timer outlives the next piece; only the end of the page grows. `was` is the
+  // answer as last parsed, and `shown` leads from its nodes to the page's own.
+  let was = null;
+  const shown = new WeakMap();
+  function copyOf(node) {
+    const copy = document.importNode(node, true);
+    const pair = (a, b) => { shown.set(a, b); a.childNodes.forEach((n, i) => pair(n, b.childNodes[i])); };
+    pair(node, copy);
+    return copy;
+  }
+  const alike = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || a.cloneNode().isEqualNode(b.cloneNode()));
+  function extend(before, now) {
+    const old = [...before.childNodes], next = [...now.childNodes], here = shown.get(before);
+    shown.set(now, here);
+    const keep = (a, b) => { shown.set(b, shown.get(a)); a.childNodes.forEach((n, i) => keep(n, b.childNodes[i])); };
+    next.forEach((node, i) => {
+      const prior = old[i];
+      if (!prior) here.append(copyOf(node));
+      else if (prior.isEqualNode(node)) keep(prior, node);
+      else if (i === old.length - 1 && alike(prior, node)) {
+        if (node.nodeType === 1) extend(prior, node);
+        else { shown.set(node, shown.get(prior)); shown.get(prior).data = node.data; }
+      } else shown.get(prior).replaceWith(copyOf(node));
+    });
+    for (const gone of old.slice(next.length)) shown.get(gone).remove();
+  }
+  function grow(html, open) {
+    const box = document.createElement('template');
+    // The parser drops a tag that isn't finished. Half an entity and a lone "<"
+    // it would show as text, so they wait.
+    box.innerHTML = open ? html.replace(/(&[#\w]*|<\/?)$/, '') : html;
+    const ends = [];
+    if (open) for (let n = box.content.lastChild; n; n = n.lastChild) ends.push(n);
+    // Half a style sheet would restyle the page as it came.
+    const sheet = ends.find((n) => n.nodeName === 'STYLE');
+    if (sheet) { ends.splice(ends.indexOf(sheet)); sheet.remove(); }
+    if (!was) { was = document.createDocumentFragment(); shown.set(was, root); root.replaceChildren(); }
+    extend(was, box.content);
+    was = box.content;
+    growing = new Set(ends.map((n) => shown.get(n)));
+    if (open) growing.add(root);
+    root.toggleAttribute('aria-busy', open);
+    if (open) root.setAttribute('aria-busy', 'true');
+    setup();
+    draw();
+    tick();
+    measure();
+  }
+
+  setup();
   draw();
   tick();
   setInterval(tick, 1000);
