@@ -1,0 +1,10 @@
+<p class="say">Distance isn't it: Earth is closest to the Sun in early January, in the middle of northern winter.</p>
+<div data-part="year" data-day="172" data-lat="40" data-let="decl: 23.44 * sin(2 * pi * (day - 81) / 365); noon: clamp(90 - abs(lat - decl), 0, 90); a: (day - 81) / 365 * 360">
+<h1>Seasons come from the tilt, which changes how high the Sun climbs</h1>
+<figure class="beside"><svg viewBox="0 0 300 260" role="img" aria-label="Earth's orbit"><circle cx="150" cy="130" r="95" fill="none" stroke="var(--line)"/><circle data-name="sun" cx="150" cy="130" r="16" fill="#f2b632"/><g data-drag="day" data-range="0,365" data-around="150,130" data-from="-80" data-set="transform: translate({150 + 95 * cos((a) * pi / 180)} {130 + 95 * sin((a) * pi / 180)})"><circle r="13" fill="var(--accent-ink)"/><path data-name="tilt" d="M-8 -19 L8 19" stroke="var(--ink)" stroke-width="2"/></g></svg><figcaption>Drag Earth around its year.</figcaption></figure>
+<p>At <input class="v" type="number" min="-90" max="90" data-bind="lat" aria-label="Latitude">° north the noon Sun stands <output data-calc="round(noon)"></output>° up. The <span data-ref="tilt">tilt</span> never changes direction.</p>
+<aside class="note"><b>The number</b> 23.4 degrees.</aside>
+<figure class="plot wide" data-fn="clamp(90 - abs(lat - 23.44 * sin(2 * pi * (x - 81) / 365)), 0, 90)" data-x="0,365" data-labels="noon Sun, degrees up" data-scrub="day" data-xlabel="day of the year"></figure>
+<p data-when="day > 100 and day < 260">Long days up north.</p><p data-when="not (day > 100 and day < 260)">Short days up north.</p>
+</div>
+<div class="ask"><p>Want the same for Sydney?</p><button data-answer="Show me the same for Sydney.">Yes</button></div>

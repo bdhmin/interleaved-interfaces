@@ -1,0 +1,11 @@
+{
+  "name": "interleave-interfaces",
+  "description": "Answers in chat where the words, the values inside the sentences and the drawings beside them are one interactive page, instead of a wall of text or a message with a widget under it.",
+  "version": "1.0.0",
+  "author": { "name": "Bryan Min", "url": "https://github.com/bdhmin" },
+  "homepage": "https://github.com/bdhmin/interleave-interfaces",
+  "repository": "https://github.com/bdhmin/interleave-interfaces",
+  "license": "MIT",
+  "keywords": ["generative-ui", "chat", "explorable-explanations", "interactive", "skill"],
+  "skills": ["./skills/interleave-interfaces"]
+}

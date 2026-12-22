@@ -1,0 +1,9 @@
+[
+  {"id": "lock", "ask": "how does a pin tumbler lock work?"},
+  {"id": "seasons", "ask": "why do we have seasons? i always assumed it was how close we are to the sun"},
+  {"id": "mortgage", "ask": "is it worth paying an extra $300 a month on my mortgage? 380k left, 6.4%, 28 years to go"},
+  {"id": "bike", "ask": "my bike chain skips when i pedal hard uphill, how do i figure out what's wrong"},
+  {"id": "pizza", "ask": "i want pizza at 7 on saturday, how do i time the dough? there's 5 of us"},
+  {"id": "aperture", "ask": "i got my first real camera and don't get aperture. what does f/2.8 vs f/8 actually do"},
+  {"id": "tip", "ask": "what's 18% of 62.40"}
+]
