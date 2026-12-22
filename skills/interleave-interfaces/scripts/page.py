@@ -222,9 +222,11 @@ def check(source):
 
 def page(source, title):
     css = (ASSETS / "interleave.css").read_text("utf-8")
+    for name in ("geist.woff2", "geist-ext.woff2"):
+        css = css.replace(f'"{name}"', "data:font/woff2;base64," + base64.b64encode((ASSETS / name).read_bytes()).decode())
     js = (ASSETS / "interleave.js").read_text("utf-8")
     digest = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
-    policy = f"default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'sha256-{digest}'; base-uri 'none'; form-action 'none'"
+    policy = f"default-src 'none'; img-src https: data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-{digest}'; base-uri 'none'; form-action 'none'"
     return (
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         f"<meta http-equiv=\"Content-Security-Policy\" content=\"{policy}\">\n"

@@ -99,7 +99,7 @@ for (const piece of split(reply)) {
 }
 ```
 
-`onAnswer` is called when someone presses a button in the answer, with the sentence to send. `css` takes your own colours and font, for example `:root { --font: Georgia; --accent-ink: teal }`. While a reply is still streaming, an unfinished block comes back with `open: true`, so you can hold it until it closes.
+`onAnswer` is called when someone presses a button in the answer, with the sentence to send. `css` takes your own colours and font, for example `:root { --font: Georgia; --accent-ink: teal }`. Without one, answers are set in San Francisco on Apple devices and in Geist, which comes with the skill, everywhere else. While a reply is still streaming, an unfinished block comes back with `open: true`, so you can hold it until it closes.
 
 ## How it works
 
@@ -134,4 +134,4 @@ To see the demo page locally, run `python3 -m http.server` in this folder and op
 
 ## License
 
-MIT
+MIT. The bundled [Geist](https://github.com/vercel/geist-font) font is under the [SIL Open Font License](skills/interleave-interfaces/assets/geist-LICENSE.txt).
