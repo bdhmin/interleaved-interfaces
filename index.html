@@ -6,9 +6,11 @@
 <title>Interleave interfaces</title>
 <meta name="description" content="The same question answered three ways: as text, as text with a component, and as one page where the words, values and drawings move together.">
 <style>
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url("skills/interleave-interfaces/assets/geist.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url("skills/interleave-interfaces/assets/geist-ext.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 :root { color-scheme: light dark; --ink: light-dark(#1d1d1f, #ececec); --muted: light-dark(#5f6167, #a6a6a6); --line: light-dark(#e2e2e5, #3a3a3a); --bg: light-dark(#f6f6f7, #141414); --card: light-dark(#fff, #1c1c1c); --hover: light-dark(#ececef, #262626); --mine: light-dark(#ececef, #2c2c2c); --link: light-dark(#1f5fbf, #8fbcf7); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, Geist, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
 main { max-width: 820px; margin: 0 auto; padding: 56px 20px 96px; }
 h1 { margin: 0 0 .4rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
 h2 { margin: 3rem 0 .5rem; font-size: 1.1rem; font-weight: 600; }
@@ -44,7 +46,7 @@ pre.install { overflow-x: auto; margin: 0 0 1rem; padding: .9rem 1rem; border: 1
 <body>
 <main>
   <h1>Interleave interfaces</h1>
-  <p class="lede">A skill that makes a chat answer one thing you can read and move. Pick a question, then switch between the three replies. All three came from Claude Opus 5.6, one call each, and are shown as they came.</p>
+  <p class="lede">A skill that makes a chat answer one thing you can read and move. Pick a question, then switch between the three replies. All three came from Claude Opus 5.6, one call each, and are shown as they came. Only the font is ours.</p>
 
   <div class="asks" role="group" aria-label="Question"></div>
   <div class="how" role="group" aria-label="Reply">
@@ -129,14 +131,18 @@ function markdown(src) {
   return box;
 }
 
-/** The component reply's own HTML, in a frame of its own that fits its height. */
-function component(source) {
+/** The component reply's own HTML, in a frame of its own that fits its height.
+ *  Where it asks for the system's font it gets this page's, so the three
+ *  replies differ in what they do and not in the letters. */
+const font = fetch('./skills/interleave-interfaces/assets/geist.woff2').then((r) => r.arrayBuffer()).then((b) => btoa(Array.from(new Uint8Array(b), (c) => String.fromCharCode(c)).join('')));
+async function component(source) {
   const frame = document.createElement('iframe');
   frame.className = 'part';
   frame.title = 'Component';
   frame.setAttribute('sandbox', 'allow-scripts');
   const size = '<script>new ResizeObserver(() => parent.postMessage({ part: document.documentElement.getBoundingClientRect().height }, "*")).observe(document.documentElement)<\/script>';
-  frame.srcdoc = source + size;
+  const face = `<style>@font-face { font-family: Geist; font-weight: 100 900; src: url(data:font/woff2;base64,${await font}) format("woff2"); }</style>`;
+  frame.srcdoc = source.replace(/(?<![\w-])system-ui(?![\w-])/g, '-apple-system, Geist, system-ui') + face + size;
   addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data?.part) frame.style.height = `${Math.min(e.data.part + 2, 1600)}px`; });
   return frame;
 }
@@ -167,7 +173,7 @@ async function draw() {
   for (const piece of split(text)) {
     if (piece.kind === 'page') { await mount(box, piece.source, { onAnswer: (t) => { $('.heard').textContent = `That button would send: “${t}”`; } }); continue; }
     let last = 0;
-    for (const m of piece.source.matchAll(/^```html\n([\s\S]*?)^```$/gm)) { box.append(markdown(piece.source.slice(last, m.index)), component(m[1])); last = m.index + m[0].length; }
+    for (const m of piece.source.matchAll(/^```html\n([\s\S]*?)^```$/gm)) { box.append(markdown(piece.source.slice(last, m.index)), await component(m[1])); last = m.index + m[0].length; }
     box.append(markdown(piece.source.slice(last)));
   }
   history.replaceState(null, '', `#${at.id}/${at.how}`);

@@ -4,10 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-const { chromium } = await import(process.env.PLAYWRIGHT ? pathToFileURL(path.join(process.env.PLAYWRIGHT, 'index.mjs')).href : 'playwright');
+import { launch } from './browser.mjs';
 const [file, out, script, height = '700'] = process.argv.slice(2);
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 760, height: +height }, colorScheme: 'light', deviceScaleFactor: 1.25 });
 await page.goto(pathToFileURL(path.resolve(file)).href);
 await page.waitForSelector('.il[data-ready]');

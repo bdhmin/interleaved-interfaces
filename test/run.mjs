@@ -125,6 +125,11 @@ test('a choice shows its words and lights its button', async () => {
   assert.equal(await text(page, '#mins'), '70');
 });
 
+test('the page brings its own font', async () => {
+  const page = await open();
+  assert.ok(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family === 'Geist' && f.status === 'loaded'); }));
+});
+
 test('a word lights its part of the drawing', async () => {
   const page = await open();
   await page.hover('#ref');
@@ -187,6 +192,7 @@ test('the embed draws a page in a chat, sizes it and hears its buttons', async (
     assert.deepEqual(kinds, ['text,page,text', true]);
     await page.waitForFunction(() => document.querySelector('iframe').offsetHeight > 300);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('iframe')).colorScheme), 'dark');
+    assert.ok(await page.frames()[1].evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family === 'Geist' && f.status === 'loaded'); }));
     const frame = page.frameLocator('iframe');
     await frame.locator('#km').fill('12');
     await frame.locator('#yes').click();

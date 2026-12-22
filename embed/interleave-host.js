@@ -15,11 +15,15 @@ let files;
 const sha256 = async (text) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))));
 
 function load(assets) {
-  files ??= Promise.all(['interleave.css', 'interleave.js'].map(async (name) => {
+  const get = async (name) => {
     const res = await fetch(new URL(name, assets));
     if (!res.ok) throw new Error(`Couldn't load ${name} (${res.status})`);
-    return res.text();
-  })).then(async ([css, js]) => ({ css, js, hash: await sha256(js) }));
+    return res;
+  };
+  // The frame can't ask for a file, so the font goes in with the sheet.
+  const inline = async (name) => [name, `data:font/woff2;base64,${btoa(Array.from(new Uint8Array(await (await get(name)).arrayBuffer()), (b) => String.fromCharCode(b)).join(''))}`];
+  files ??= Promise.all([get('interleave.css').then((r) => r.text()), get('interleave.js').then((r) => r.text()), ...['geist.woff2', 'geist-ext.woff2'].map(inline)])
+    .then(async ([css, js, ...fonts]) => ({ css: fonts.reduce((s, [name, data]) => s.replace(`"${name}"`, data), css), js, hash: await sha256(js) }));
   files.catch(() => { files = undefined; });
   return files;
 }
@@ -46,10 +50,10 @@ export function split(reply) {
  *  css             your own custom properties, e.g. ':root { --accent-ink: teal }'
  *  images          where pictures may load from, e.g. ['https://upload.wikimedia.org'];
  *                  none by default, since a picture's address can carry text out
- *  assets          where interleave.css and interleave.js are served from */
+ *  assets          where the skill's assets folder is served from */
 export async function mount(slot, source, { onAnswer = () => {}, theme, css = '', images = [], assets = ASSETS } = {}) {
   const own = await load(assets);
-  const policy = `default-src 'none'; img-src data: ${images.join(' ')}; style-src 'unsafe-inline'; script-src 'sha256-${own.hash}'; base-uri 'none'; form-action 'none'`;
+  const policy = `default-src 'none'; img-src data: ${images.join(' ')}; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-${own.hash}'; base-uri 'none'; form-action 'none'`;
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
   frame.title = 'Answer';
