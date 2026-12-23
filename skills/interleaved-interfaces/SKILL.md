@@ -153,6 +153,15 @@ name. Colours: `var(--ink) --muted --faint --line --paper --paper-2 --paper-3
 --card --accent --accent-soft --accent-ink --second --third --good --danger
 --caution`, and the subject's own colours. Set no fonts.
 
+The answer lies straight on the chat's background, which is light for one
+reader and dark for the next and can change while they read. So bring no
+background with it: none on `html`, `body`, or an element that wraps the page
+or a whole section. `--paper` is the surface it lies on (use it to break a line
+behind a label), `--card` is for a thing that stands on it, `--paper-2` for one
+set into it. Never write white, black, a grey or `prefers-color-scheme`. A
+colour of the subject's goes in a shape beside words in `var(--ink)`; when it
+needs a night version, write both, as in `light-dark(#1f5fbf, #8fbcf7)`.
+
 Read [`references/parts.md`](references/parts.md) for the parts already drawn:
 graphs you can scrub, timers, clocks, bars, date lines, checklists, versions of
 a draft, receipts, calendars, keys, settings rows, places with photos. Read

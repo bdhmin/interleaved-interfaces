@@ -31,7 +31,9 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: transparent; }
+html, body { margin: 0; }
+/* Inside a chat the answer lies on the chat, whatever it writes for itself. */
+html, body:not(.alone) { background: transparent !important; }
 body.alone { background: var(--paper); padding: 40px 20px 72px; }
 body.alone .il { max-width: 720px; margin: 0 auto; }
 
